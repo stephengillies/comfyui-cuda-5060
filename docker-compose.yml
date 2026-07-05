@@ -1,0 +1,34 @@
+services:
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: comfyui
+    restart: unless-stopped
+
+    ports:
+      - "8188:8188"
+
+    environment:
+      - TZ=Australia/Sydney
+      - GIT_PYTHON_GIT_EXECUTABLE=/usr/bin/git
+      - GIT_PYTHON_REFRESH=quiet
+
+    volumes:
+      - ./comfy-data/models:/app/models
+# we're keeping this unmounted because it would hide the apps installed into the container
+#     - ./comfy-data/custom_nodes:/app/custom_nodes
+      - ./comfy-data/input:/app/input
+      - ./comfy-data/output:/app/output
+      - ./comfy-data/user:/app/user
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    stdin_open: true
+    tty: true
